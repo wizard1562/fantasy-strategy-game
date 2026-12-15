@@ -6,6 +6,7 @@ A mobile-first 3D fantasy strategy prototype built with Unreal Engine 5.6, targe
 - Elevated strategy camera with keyboard movement, mouse-wheel zoom, one-finger touch pan and two-finger pinch zoom.
 - Expanded procedural 3D castle: layered keep, arrow slits, tower collars, crenellations, wall buttresses, gate arch, portcullis bars, royal banner and roadside lantern structures.
 - Expanded battlefield scenery: layered pine canopies, boulders, standing-stone ruins, broken columns, distant mountain silhouettes, directional lighting and atmospheric fog.
+- New torch and lantern lighting pass: gate and tower flames plus warm, non-shadow-casting point lights around the castle approach.
 - More detailed primitive troop silhouettes with shoulder armor, shield and helmet crest.
 - Five blue and five red troops spawned at match start.
 - Basic unit health, target acquisition, pursuit and automatic melee combat.
