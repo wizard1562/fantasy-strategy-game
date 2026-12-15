@@ -27,6 +27,7 @@ public:
 
     void SetTeam(EKingdomTeam NewTeam);
     void SetMoveDestination(const FVector& Destination);
+    void SetSelected(bool bSelected);
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Unit")
     EKingdomTeam Team = EKingdomTeam::Blue;
@@ -65,6 +66,15 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category="Unit")
     TObjectPtr<UStaticMeshComponent> Weapon;
+
+    UPROPERTY(VisibleAnywhere, Category="Unit|Selection")
+    TObjectPtr<UStaticMeshComponent> SelectionRing;
+
+    UPROPERTY(VisibleAnywhere, Category="Unit|Health")
+    TObjectPtr<UStaticMeshComponent> HealthBarBack;
+
+    UPROPERTY(VisibleAnywhere, Category="Unit|Health")
+    TObjectPtr<UStaticMeshComponent> HealthBarFill;
 
     UPROPERTY()
     TObjectPtr<ATroopUnitActor> CurrentTarget;
