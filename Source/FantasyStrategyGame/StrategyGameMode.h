@@ -11,4 +11,5 @@ class FANTASYSTRATEGYGAME_API AStrategyGameMode : public AGameModeBase
 
 public:
     AStrategyGameMode();
+    virtual void StartPlay() override;
 };
