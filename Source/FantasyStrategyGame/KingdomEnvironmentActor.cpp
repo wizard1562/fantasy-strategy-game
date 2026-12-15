@@ -169,7 +169,6 @@ void AKingdomEnvironmentActor::BuildCastle(UStaticMesh* Cube, UStaticMesh* Cylin
             AddShape(Cylinder, *FString::Printf(TEXT("RoadLampBase_%d_%d"),i,Side), P, FVector(0.42f,0.42f,0.38f));
             AddShape(Cylinder, *FString::Printf(TEXT("RoadLampPost_%d_%d"),i,Side), P+FVector(0,0,105), FVector(0.12f,0.12f,1.8f));
             AddShape(Cylinder, *FString::Printf(TEXT("RoadLampGlow_%d_%d"),i,Side), P+FVector(0,0,220), FVector(0.28f,0.28f,0.28f));
-            AddTorch(Cylinder, Sphere, *FString::Printf(TEXT("RoadTorch_%d_%d"),i,Side), P+FVector(0,0,150));
         }
     }
 }
