@@ -17,6 +17,7 @@ public:
 
 protected:
     virtual void BeginPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
 private:
@@ -44,4 +45,9 @@ private:
 
     UPROPERTY(EditAnywhere, Category="Camera|Movement")
     float MaxZoom = 3200.0f;
+
+    FVector2D PreviousTouch1 = FVector2D::ZeroVector;
+    FVector2D PreviousTouch2 = FVector2D::ZeroVector;
+    bool bHadTouch1 = false;
+    bool bHadTwoTouches = false;
 };
