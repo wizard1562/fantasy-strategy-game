@@ -23,7 +23,8 @@ private:
     UStaticMeshComponent* AddShape(UStaticMesh* Mesh, const TCHAR* Name,
         const FVector& Location, const FVector& Scale, const FRotator& Rotation = FRotator::ZeroRotator);
 
-    void BuildCastle(UStaticMesh* Cube, UStaticMesh* Cylinder, UStaticMesh* Cone);
+    void AddTorch(UStaticMesh* Cylinder, UStaticMesh* Sphere, const TCHAR* Name, const FVector& Location);
+    void BuildCastle(UStaticMesh* Cube, UStaticMesh* Cylinder, UStaticMesh* Cone, UStaticMesh* Sphere);
     void BuildForest(UStaticMesh* Cylinder, UStaticMesh* Cone, UStaticMesh* Sphere);
     void BuildMountains(UStaticMesh* Sphere, UStaticMesh* Cone);
 
