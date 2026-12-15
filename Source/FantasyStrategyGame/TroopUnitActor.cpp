@@ -15,6 +15,7 @@ ATroopUnitActor::ATroopUnitActor()
 
     static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
     if (SphereMesh.Succeeded())
     {
         Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ArmoredBody"));
@@ -40,6 +41,30 @@ ATroopUnitActor::ATroopUnitActor()
         Weapon->SetRelativeRotation(FRotator(0,0,18));
         Weapon->SetRelativeScale3D(FVector(0.12f,0.12f,0.85f));
         Weapon->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+        HealthBarBack = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HealthBarBackground"));
+        HealthBarBack->SetupAttachment(CollisionRoot);
+        HealthBarBack->SetStaticMesh(CubeMesh.Object);
+        HealthBarBack->SetRelativeLocation(FVector(0,0,150));
+        HealthBarBack->SetRelativeScale3D(FVector(0.9f,0.09f,0.07f));
+        HealthBarBack->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+        HealthBarFill = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HealthBarFill"));
+        HealthBarFill->SetupAttachment(CollisionRoot);
+        HealthBarFill->SetStaticMesh(CubeMesh.Object);
+        HealthBarFill->SetRelativeLocation(FVector(0,0,150));
+        HealthBarFill->SetRelativeScale3D(FVector(0.86f,0.055f,0.045f));
+        HealthBarFill->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    }
+    if (CylinderMesh.Succeeded())
+    {
+        SelectionRing = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SelectionRing"));
+        SelectionRing->SetupAttachment(CollisionRoot);
+        SelectionRing->SetStaticMesh(CylinderMesh.Object);
+        SelectionRing->SetRelativeLocation(FVector(0,0,-100));
+        SelectionRing->SetRelativeScale3D(FVector(0.95f,0.95f,0.025f));
+        SelectionRing->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        SelectionRing->SetVisibility(false);
     }
 }
 
@@ -54,6 +79,12 @@ void ATroopUnitActor::SetTeam(EKingdomTeam NewTeam)
 {
     Team = NewTeam;
     UpdateTeamAppearance();
+}
+
+void ATroopUnitActor::SetSelected(bool bSelected)
+{
+    if (SelectionRing)
+        SelectionRing->SetVisibility(bSelected && IsAlive());
 }
 
 void ATroopUnitActor::SetMoveDestination(const FVector& Destination)
@@ -99,8 +130,15 @@ void ATroopUnitActor::ApplyDamage(float Amount)
 {
     if (!IsAlive()) return;
     Health = FMath::Max(0.0f, Health - Amount);
+    const float HealthRatio = MaxHealth > 0.0f ? Health / MaxHealth : 0.0f;
+    if (HealthBarFill)
+    {
+        HealthBarFill->SetRelativeScale3D(FVector(0.86f * HealthRatio,0.055f,0.045f));
+        HealthBarFill->SetRelativeLocation(FVector(-77.4f * (1.0f - HealthRatio),0,150));
+    }
     if (Health <= 0.0f)
     {
+        SetSelected(false);
         SetActorEnableCollision(false);
         SetLifeSpan(1.5f);
     }
