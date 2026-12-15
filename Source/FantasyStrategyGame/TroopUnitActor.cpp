@@ -1,0 +1,158 @@
+#include "TroopUnitActor.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "UObject/ConstructorHelpers.h"
+
+ATroopUnitActor::ATroopUnitActor()
+{
+    PrimaryActorTick.bCanEverTick = true;
+    CollisionRoot = CreateDefaultSubobject<UCapsuleComponent>(TEXT("UnitCollision"));
+    SetRootComponent(CollisionRoot);
+    CollisionRoot->InitCapsuleSize(48.0f, 110.0f);
+    CollisionRoot->SetCollisionProfileName(TEXT("Pawn"));
+
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    if (SphereMesh.Succeeded())
+    {
+        Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ArmoredBody"));
+        Body->SetupAttachment(CollisionRoot);
+        Body->SetStaticMesh(SphereMesh.Object);
+        Body->SetRelativeLocation(FVector(0,0,5));
+        Body->SetRelativeScale3D(FVector(0.58f,0.48f,0.9f));
+        Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+        Head = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Helmet"));
+        Head->SetupAttachment(CollisionRoot);
+        Head->SetStaticMesh(SphereMesh.Object);
+        Head->SetRelativeLocation(FVector(0,0,105));
+        Head->SetRelativeScale3D(FVector(0.34f,0.34f,0.34f));
+        Head->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    }
+    if (CubeMesh.Succeeded())
+    {
+        Weapon = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Sword"));
+        Weapon->SetupAttachment(CollisionRoot);
+        Weapon->SetStaticMesh(CubeMesh.Object);
+        Weapon->SetRelativeLocation(FVector(48,0,48));
+        Weapon->SetRelativeRotation(FRotator(0,0,18));
+        Weapon->SetRelativeScale3D(FVector(0.12f,0.12f,0.85f));
+        Weapon->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    }
+}
+
+void ATroopUnitActor::BeginPlay()
+{
+    Super::BeginPlay();
+    Health = MaxHealth;
+    UpdateTeamAppearance();
+}
+
+void ATroopUnitActor::SetTeam(EKingdomTeam NewTeam)
+{
+    Team = NewTeam;
+    UpdateTeamAppearance();
+}
+
+void ATroopUnitActor::SetMoveDestination(const FVector& Destination)
+{
+    MoveGoal = Destination;
+    MoveGoal.Z = GetActorLocation().Z;
+    bHasMoveGoal = true;
+    CurrentTarget = nullptr;
+}
+
+void ATroopUnitActor::UpdateTeamAppearance()
+{
+    const FLinearColor Tint = Team == EKingdomTeam::Blue
+        ? FLinearColor(0.035f, 0.22f, 0.85f, 1.0f)
+        : FLinearColor(0.8f, 0.035f, 0.025f, 1.0f);
+    for (UStaticMeshComponent* Part : {Body.Get(), Head.Get(), Weapon.Get()})
+    {
+        if (!Part) continue;
+        Part->SetVectorParameterValueOnMaterials(TEXT("BaseColor"), Tint);
+        Part->SetVectorParameterValueOnMaterials(TEXT("Color"), Tint);
+    }
+}
+
+void ATroopUnitActor::AcquireTarget()
+{
+    float BestDistanceSq = FMath::Square(2600.0f);
+    ATroopUnitActor* Best = nullptr;
+    for (TActorIterator<ATroopUnitActor> It(GetWorld()); It; ++It)
+    {
+        ATroopUnitActor* Candidate = *It;
+        if (!Candidate || Candidate == this || !Candidate->IsAlive() || Candidate->Team == Team) continue;
+        const float DistanceSq = FVector::DistSquared2D(GetActorLocation(), Candidate->GetActorLocation());
+        if (DistanceSq < BestDistanceSq)
+        {
+            BestDistanceSq = DistanceSq;
+            Best = Candidate;
+        }
+    }
+    CurrentTarget = Best;
+}
+
+void ATroopUnitActor::ApplyDamage(float Amount)
+{
+    if (!IsAlive()) return;
+    Health = FMath::Max(0.0f, Health - Amount);
+    if (Health <= 0.0f)
+    {
+        SetActorEnableCollision(false);
+        SetLifeSpan(1.5f);
+    }
+}
+
+void ATroopUnitActor::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+    if (!IsAlive()) return;
+
+    TargetScanTimer -= DeltaSeconds;
+    if (TargetScanTimer <= 0.0f)
+    {
+        if (!CurrentTarget || !CurrentTarget->IsAlive())
+            AcquireTarget();
+        TargetScanTimer = 0.45f;
+    }
+
+    if (CurrentTarget && CurrentTarget->IsAlive())
+    {
+        const FVector ToTarget = CurrentTarget->GetActorLocation() - GetActorLocation();
+        const float Distance = ToTarget.Size2D();
+        if (Distance > AttackRange)
+        {
+            const FVector Direction = ToTarget.GetSafeNormal2D();
+            AddActorWorldOffset(Direction * MoveSpeed * DeltaSeconds, true);
+            SetActorRotation(FMath::RInterpTo(GetActorRotation(), Direction.Rotation(), DeltaSeconds, 7.0f));
+        }
+        else
+        {
+            AttackTimer -= DeltaSeconds;
+            if (AttackTimer <= 0.0f)
+            {
+                CurrentTarget->ApplyDamage(AttackDamage);
+                AttackTimer = 1.0f;
+            }
+        }
+        return;
+    }
+
+    if (bHasMoveGoal)
+    {
+        const FVector ToGoal = MoveGoal - GetActorLocation();
+        if (ToGoal.Size2D() < 45.0f)
+        {
+            bHasMoveGoal = false;
+        }
+        else
+        {
+            const FVector Direction = ToGoal.GetSafeNormal2D();
+            AddActorWorldOffset(Direction * MoveSpeed * DeltaSeconds, true);
+            SetActorRotation(FMath::RInterpTo(GetActorRotation(), Direction.Rotation(), DeltaSeconds, 6.0f));
+        }
+    }
+}
