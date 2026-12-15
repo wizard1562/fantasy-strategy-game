@@ -16,6 +16,7 @@ ATroopUnitActor::ATroopUnitActor()
     static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> ConeMesh(TEXT("/Engine/BasicShapes/Cone.Cone"));
     if (SphereMesh.Succeeded())
     {
         Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ArmoredBody"));
@@ -55,6 +56,40 @@ ATroopUnitActor::ATroopUnitActor()
         HealthBarFill->SetRelativeLocation(FVector(0,0,150));
         HealthBarFill->SetRelativeScale3D(FVector(0.86f,0.055f,0.045f));
         HealthBarFill->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    }
+    if (CubeMesh.Succeeded())
+    {
+        Shield = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("WarriorShield"));
+        Shield->SetupAttachment(CollisionRoot);
+        Shield->SetStaticMesh(CubeMesh.Object);
+        Shield->SetRelativeLocation(FVector(12,62,35));
+        Shield->SetRelativeRotation(FRotator(0,0,12));
+        Shield->SetRelativeScale3D(FVector(0.16f,0.55f,0.68f));
+        Shield->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+        LeftShoulder = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeftShoulderArmor"));
+        LeftShoulder->SetupAttachment(CollisionRoot);
+        LeftShoulder->SetStaticMesh(CubeMesh.Object);
+        LeftShoulder->SetRelativeLocation(FVector(0,-48,55));
+        LeftShoulder->SetRelativeScale3D(FVector(0.38f,0.34f,0.24f));
+        LeftShoulder->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+        RightShoulder = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RightShoulderArmor"));
+        RightShoulder->SetupAttachment(CollisionRoot);
+        RightShoulder->SetStaticMesh(CubeMesh.Object);
+        RightShoulder->SetRelativeLocation(FVector(0,48,55));
+        RightShoulder->SetRelativeScale3D(FVector(0.38f,0.34f,0.24f));
+        RightShoulder->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    }
+    if (ConeMesh.Succeeded())
+    {
+        HelmetCrest = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HelmetCrest"));
+        HelmetCrest->SetupAttachment(CollisionRoot);
+        HelmetCrest->SetStaticMesh(ConeMesh.Object);
+        HelmetCrest->SetRelativeLocation(FVector(-8,0,142));
+        HelmetCrest->SetRelativeRotation(FRotator(180,0,0));
+        HelmetCrest->SetRelativeScale3D(FVector(0.18f,0.18f,0.48f));
+        HelmetCrest->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     }
     if (CylinderMesh.Succeeded())
     {
@@ -100,7 +135,7 @@ void ATroopUnitActor::UpdateTeamAppearance()
     const FLinearColor Tint = Team == EKingdomTeam::Blue
         ? FLinearColor(0.035f, 0.22f, 0.85f, 1.0f)
         : FLinearColor(0.8f, 0.035f, 0.025f, 1.0f);
-    for (UStaticMeshComponent* Part : {Body.Get(), Head.Get(), Weapon.Get()})
+    for (UStaticMeshComponent* Part : {Body.Get(), Head.Get(), Weapon.Get(), Shield.Get(), LeftShoulder.Get(), RightShoulder.Get(), HelmetCrest.Get()})
     {
         if (!Part) continue;
         Part->SetVectorParameterValueOnMaterials(TEXT("BaseColor"), Tint);
