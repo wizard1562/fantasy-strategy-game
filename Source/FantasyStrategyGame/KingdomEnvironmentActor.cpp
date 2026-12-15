@@ -3,6 +3,7 @@
 #include "Components/DirectionalLightComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
+#include "Components/PointLightComponent.h"
 #include "UObject/ConstructorHelpers.h"
 
 AKingdomEnvironmentActor::AKingdomEnvironmentActor()
@@ -38,7 +39,7 @@ AKingdomEnvironmentActor::AKingdomEnvironmentActor()
     {
         AddShape(CubeAsset.Object, TEXT("KingdomGround"), FVector(0,0,-180), FVector(65,65,2));
         AddShape(CubeAsset.Object, TEXT("CastleHill"), FVector(0,0,-30), FVector(18,16,1.8f));
-        BuildCastle(CubeAsset.Object, CylinderAsset.Object, ConeAsset.Object);
+        BuildCastle(CubeAsset.Object, CylinderAsset.Object, ConeAsset.Object, SphereAsset.Object);
         BuildForest(CylinderAsset.Object, ConeAsset.Object, SphereAsset.Object);
         BuildMountains(SphereAsset.Object, ConeAsset.Object);
     }
@@ -60,7 +61,23 @@ UStaticMeshComponent* AKingdomEnvironmentActor::AddShape(UStaticMesh* Mesh, cons
     return Part;
 }
 
-void AKingdomEnvironmentActor::BuildCastle(UStaticMesh* Cube, UStaticMesh* Cylinder, UStaticMesh* Cone)
+void AKingdomEnvironmentActor::AddTorch(UStaticMesh* Cylinder, UStaticMesh* Sphere, const TCHAR* Name, const FVector& Location)
+{
+    AddShape(Cylinder, *FString::Printf(TEXT("%s_Pole"), Name), Location + FVector(0,0,70), FVector(0.10f,0.10f,1.15f));
+    AddShape(Sphere, *FString::Printf(TEXT("%s_Flame"), Name), Location + FVector(0,0,155), FVector(0.20f,0.20f,0.30f));
+
+    UPointLightComponent* FlameLight = NewObject<UPointLightComponent>(this, FName(*FString::Printf(TEXT("%s_Light"), Name)));
+    FlameLight->SetupAttachment(SceneRoot);
+    FlameLight->SetRelativeLocation(Location + FVector(0,0,160));
+    FlameLight->SetMobility(EComponentMobility::Movable);
+    FlameLight->SetIntensity(1800.0f);
+    FlameLight->SetLightColor(FLinearColor(1.0f,0.42f,0.12f));
+    FlameLight->SetAttenuationRadius(950.0f);
+    FlameLight->SetCastShadows(false);
+    FlameLight->RegisterComponent();
+}
+
+void AKingdomEnvironmentActor::BuildCastle(UStaticMesh* Cube, UStaticMesh* Cylinder, UStaticMesh* Cone, UStaticMesh* Sphere)
 {
     // Main keep: layered stone silhouette, roof tiers and narrow slit windows.
     AddShape(Cube, TEXT("KeepFoundation"), FVector(0,0,115), FVector(5.0f,5.0f,0.65f));
@@ -100,6 +117,7 @@ void AKingdomEnvironmentActor::BuildCastle(UStaticMesh* Cube, UStaticMesh* Cylin
         }
         AddShape(Cube, *FString::Printf(TEXT("TowerArrowWindow_%d"),i),
             P+FVector(0,-146,130), FVector(0.10f,0.12f,0.62f));
+        AddTorch(Cylinder, Sphere, *FString::Printf(TEXT("TowerTorch_%d"),i), P+FVector(0,-190,310));
     }
 
     // Curtain walls with repeating crenellations, buttresses and gate detail.
@@ -137,6 +155,8 @@ void AKingdomEnvironmentActor::BuildCastle(UStaticMesh* Cube, UStaticMesh* Cylin
             FVector(-105+Bar*35,-625,70), FVector(0.045f,0.045f,1.15f));
     AddShape(Cylinder, TEXT("RoyalBannerPole"), FVector(0,-650,520), FVector(0.045f,0.045f,2.0f));
     AddShape(Cube, TEXT("RoyalBanner"), FVector(0,-650,420), FVector(0.72f,0.06f,0.78f));
+    AddTorch(Cylinder, Sphere, TEXT("GateTorchLeft"), FVector(-250,-650,180));
+    AddTorch(Cylinder, SphereAssetPlaceholder, TEXT("GateTorchRight"), FVector(250,-650,180));
 
     // Road, lantern pylons and stone paving accents.
     AddShape(Cube, TEXT("CastleRoad"), FVector(0,-1550,-65), FVector(2.4f,8.5f,0.12f));
@@ -149,6 +169,7 @@ void AKingdomEnvironmentActor::BuildCastle(UStaticMesh* Cube, UStaticMesh* Cylin
             AddShape(Cylinder, *FString::Printf(TEXT("RoadLampBase_%d_%d"),i,Side), P, FVector(0.42f,0.42f,0.38f));
             AddShape(Cylinder, *FString::Printf(TEXT("RoadLampPost_%d_%d"),i,Side), P+FVector(0,0,105), FVector(0.12f,0.12f,1.8f));
             AddShape(Cylinder, *FString::Printf(TEXT("RoadLampGlow_%d_%d"),i,Side), P+FVector(0,0,220), FVector(0.28f,0.28f,0.28f));
+            AddTorch(Cylinder, Sphere, *FString::Printf(TEXT("RoadTorch_%d_%d"),i,Side), P+FVector(0,0,150));
         }
     }
 }
