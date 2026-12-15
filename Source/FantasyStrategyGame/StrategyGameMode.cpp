@@ -1,5 +1,6 @@
 #include "StrategyGameMode.h"
 #include "StrategyCameraPawn.h"
+#include "StrategyPlayerController.h"
 #include "KingdomEnvironmentActor.h"
 #include "TroopUnitActor.h"
 #include "Engine/World.h"
@@ -7,6 +8,7 @@
 AStrategyGameMode::AStrategyGameMode()
 {
     DefaultPawnClass = AStrategyCameraPawn::StaticClass();
+    PlayerControllerClass = AStrategyPlayerController::StaticClass();
 }
 
 void AStrategyGameMode::StartPlay()
@@ -20,7 +22,6 @@ void AStrategyGameMode::StartPlay()
         FVector::ZeroVector,
         FRotator::ZeroRotator);
 
-    // The ground blockout's top surface is at Z=20; keep capsule bases above it.
     const FVector BlueStarts[] = {
         FVector(-420,-1250,145), FVector(0,-1450,145), FVector(420,-1250,145),
         FVector(-760,-1650,145), FVector(760,-1650,145)
