@@ -20,13 +20,14 @@ void AStrategyGameMode::StartPlay()
         FVector::ZeroVector,
         FRotator::ZeroRotator);
 
+    // The ground blockout's top surface is at Z=20; keep capsule bases above it.
     const FVector BlueStarts[] = {
-        FVector(-420,-1250,0), FVector(0,-1450,0), FVector(420,-1250,0),
-        FVector(-760,-1650,0), FVector(760,-1650,0)
+        FVector(-420,-1250,145), FVector(0,-1450,145), FVector(420,-1250,145),
+        FVector(-760,-1650,145), FVector(760,-1650,145)
     };
     const FVector RedStarts[] = {
-        FVector(-420,1550,0), FVector(0,1750,0), FVector(420,1550,0),
-        FVector(-760,1950,0), FVector(760,1950,0)
+        FVector(-420,1550,145), FVector(0,1750,145), FVector(420,1550,145),
+        FVector(-760,1950,145), FVector(760,1950,145)
     };
 
     for (const FVector& Location : BlueStarts)
