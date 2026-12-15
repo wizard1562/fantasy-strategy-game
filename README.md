@@ -4,7 +4,9 @@ A mobile-first 3D fantasy strategy prototype built with Unreal Engine 5.6, targe
 
 ## Current prototype systems
 - Elevated strategy camera with keyboard movement, mouse-wheel zoom, one-finger touch pan and two-finger pinch zoom.
-- Procedurally assembled castle, gatehouse, walls, forest, rocks, distant mountains, directional lighting and atmospheric fog.
+- Expanded procedural 3D castle: layered keep, arrow slits, tower collars, crenellations, wall buttresses, gate arch, portcullis bars, royal banner and roadside lantern structures.
+- Expanded battlefield scenery: layered pine canopies, boulders, standing-stone ruins, broken columns, distant mountain silhouettes, directional lighting and atmospheric fog.
+- More detailed primitive troop silhouettes with shoulder armor, shield and helmet crest.
 - Five blue and five red troops spawned at match start.
 - Basic unit health, target acquisition, pursuit and automatic melee combat.
 - Tap/click a blue troop to select it; a visible ground ring marks the selected unit.
@@ -18,7 +20,7 @@ A mobile-first 3D fantasy strategy prototype built with Unreal Engine 5.6, targe
 - Blue and red troops automatically seek and attack nearby opposing troops.
 
 ## Current visual and gameplay status
-This is an early greybox prototype using Unreal Engine primitive meshes. It is not a finished AAA game: it does not yet include authored high-detail PBR environment assets, skeletal character rigs, animation sets, polished UI, VFX, sound, save/load, campaign progression or multiplayer networking. Health bars and team appearance use primitive/default engine materials and need visual validation in Unreal Editor.
+This remains an early greybox prototype made from Unreal Engine primitive meshes. The new geometry adds depth and silhouette detail but is not equivalent to AAA art assets: it still needs authored PBR materials, detailed modular meshes, skeletal character rigs, animation sets, polished UI, VFX, sound, save/load, campaign progression and multiplayer networking. Visual appearance and performance must be validated in Unreal Editor on target Android hardware.
 
 ## Open and package
 1. Install Unreal Engine 5.6 on a compatible Windows development computer.
@@ -30,7 +32,7 @@ This is an early greybox prototype using Unreal Engine primitive meshes. It is n
 GitHub stores the project source; a normal GitHub Actions runner does not include the proprietary Unreal Engine installation and Android toolchain needed to build this project. No APK is included or claimed to exist until a real Unreal Android package build completes successfully. The current changes have been committed but have not been compiled or tested in Unreal Engine.
 
 ## Next production milestones
-- Add squad selection and formation commands, minimap and in-game command HUD.
+- Replace primitive scenery and troop silhouettes with optimized, licensed high-detail assets and physically based materials; add skeletal animation, combat VFX and a command HUD.
 - Replace primitive troops and buildings with licensed optimized skeletal/static meshes, PBR materials, LODs and animation blueprints.
 - Add hero abilities, ranged units, siege units, campaign progression and save data.
 - Add authenticated server-authoritative multiplayer only after the offline gameplay loop is stable.
