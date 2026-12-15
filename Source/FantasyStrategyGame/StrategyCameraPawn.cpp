@@ -2,6 +2,7 @@
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Components/InputComponent.h"
+#include "GameFramework/Controller.h"
 
 AStrategyCameraPawn::AStrategyCameraPawn()
 {
