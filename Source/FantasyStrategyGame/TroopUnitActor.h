@@ -67,6 +67,18 @@ private:
     UPROPERTY(VisibleAnywhere, Category="Unit")
     TObjectPtr<UStaticMeshComponent> Weapon;
 
+    UPROPERTY(VisibleAnywhere, Category="Unit|Appearance")
+    TObjectPtr<UStaticMeshComponent> Shield;
+
+    UPROPERTY(VisibleAnywhere, Category="Unit|Appearance")
+    TObjectPtr<UStaticMeshComponent> LeftShoulder;
+
+    UPROPERTY(VisibleAnywhere, Category="Unit|Appearance")
+    TObjectPtr<UStaticMeshComponent> RightShoulder;
+
+    UPROPERTY(VisibleAnywhere, Category="Unit|Appearance")
+    TObjectPtr<UStaticMeshComponent> HelmetCrest;
+
     UPROPERTY(VisibleAnywhere, Category="Unit|Selection")
     TObjectPtr<UStaticMeshComponent> SelectionRing;
 
