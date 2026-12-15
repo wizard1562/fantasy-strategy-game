@@ -156,7 +156,7 @@ void AKingdomEnvironmentActor::BuildCastle(UStaticMesh* Cube, UStaticMesh* Cylin
     AddShape(Cylinder, TEXT("RoyalBannerPole"), FVector(0,-650,520), FVector(0.045f,0.045f,2.0f));
     AddShape(Cube, TEXT("RoyalBanner"), FVector(0,-650,420), FVector(0.72f,0.06f,0.78f));
     AddTorch(Cylinder, Sphere, TEXT("GateTorchLeft"), FVector(-250,-650,180));
-    AddTorch(Cylinder, SphereAssetPlaceholder, TEXT("GateTorchRight"), FVector(250,-650,180));
+    AddTorch(Cylinder, Sphere, TEXT("GateTorchRight"), FVector(250,-650,180));
 
     // Road, lantern pylons and stone paving accents.
     AddShape(Cube, TEXT("CastleRoad"), FVector(0,-1550,-65), FVector(2.4f,8.5f,0.12f));
