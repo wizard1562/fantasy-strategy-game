@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "KingdomEnvironmentActor.generated.h"
 
+class USceneComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
 class UDirectionalLightComponent;
